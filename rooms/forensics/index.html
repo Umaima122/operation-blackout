@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room 3 - Forensics Lab</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    .step { border-left: 4px solid rgba(var(--accent-rgb),.4); }
+    .step.done { border-left-color: var(--green); }
+    .step.done h2::after { content: '  \2713 solved'; color: var(--green); font-size: 14px; }
+    .step.locked { opacity: .35; pointer-events: none; filter: grayscale(.6); }
+    #hexview { height: 300px; overflow: auto; font-size: 12px; white-space: pre; word-break: normal; }
+    #hexview .r { display: block; }
+    #hexview .off { color: var(--muted); }
+    #hexview .hl { background: rgba(255,176,32,.25); color: var(--amber); }
+    #logview { height: 300px; overflow: auto; font-size: 12px; white-space: pre; word-break: normal; }
+    #repaired img { max-width: 100%; border-radius: 0; border: 1px solid var(--green); margin-top: 10px; image-rendering: pixelated; }
+    .evidence-img { max-width: 240px; border-radius: 0; border: 1px solid var(--line); box-shadow: 0 10px 30px -12px rgba(0,0,0,.7); }
+  </style>
+</head>
+<body data-hub="../../index.html" data-room="forensics">
+  <div class="topbar">
+    <a class="brand" href="../../index.html"><span class="mark"></span><span>BLACK<em>OUT</em></span></a>
+    <span class="room-name">Forensics Lab</span>
+    <span id="timer">20:00</span>
+  </div>
+
+  <div class="wrap">
+    <section class="panel glow hero">
+      <div class="hero-num"><span>03</span><small>Digital forensics</small></div>
+      <div class="hero-body">
+      <h1>Forensics Lab</h1>
+      <p>NULLSEC left 3 pieces of evidence on the server. Investigate them in order with the hex viewer and the log viewer.</p>
+      <div class="hint-bar">
+        <button id="hint-btn" class="ghost">Hint</button>
+        <span class="muted">Each hint costs 1 minute.</span>
+      </div>
+      <div id="hint-box"></div>
+    </div>
+    </section>
+
+    <!-- Evidence 1: hidden metadata -->
+    <section class="panel step" id="step1">
+      <h2>Evidence 1: suspect.jpg</h2>
+      <p>A CCTV still from the server room. The picture looks normal, but files carry more than pixels.</p>
+      <img src="evidence/suspect.jpg" alt="CCTV still" class="evidence-img">
+      <div class="row" style="margin:12px 0">
+        <button id="load-jpg">Open in hex viewer</button>
+        <input type="text" id="search" placeholder="Search text in the bytes...">
+        <button id="search-btn">Search</button>
+      </div>
+      <div id="search-msg"></div>
+      <div class="row">
+        <input type="text" id="code-in" placeholder="Code word found in the file">
+        <button id="code-btn">Submit</button>
+      </div>
+      <div id="step1-msg"></div>
+    </section>
+
+    <!-- Evidence 2: fake extension -->
+    <section class="panel step locked" id="step2">
+      <h2>Evidence 2: notes.txt</h2>
+      <p>This "text file" won't open as text. Load its bytes and check the file signature (magic bytes).</p>
+      <div class="row" style="margin-bottom:12px">
+        <button id="load-txt">Open in hex viewer</button>
+        <button id="try-text" class="ghost">Try opening as text</button>
+      </div>
+      <pre id="as-text" class="hidden"></pre>
+      <div class="row">
+        <select id="type-select">
+          <option value="">What is this file really?</option>
+          <option value="txt">Plain text (.txt)</option>
+          <option value="jpg">JPEG image (FF D8 FF)</option>
+          <option value="png">PNG image (89 50 4E 47)</option>
+          <option value="pdf">PDF document (25 50 44 46)</option>
+          <option value="zip">ZIP archive (50 4B 03 04)</option>
+        </select>
+        <button id="repair-btn">Repair file</button>
+      </div>
+      <div id="step2-msg"></div>
+      <div id="repaired"></div>
+    </section>
+
+    <!-- shared hex viewer -->
+    <section class="panel" id="hex-panel">
+      <h3>Hex viewer <span id="hex-file" class="muted"></span></h3>
+      <div id="hexview" class="mono-box"><span class="muted">No file loaded.</span></div>
+    </section>
+
+    <!-- Evidence 3: log analysis -->
+    <section class="panel step locked" id="step3">
+      <h2>Evidence 3: auth.log</h2>
+      <p>The server's login log. Find the IP address of the attacker who broke in.</p>
+      <div id="logview" class="mono-box">Loading...</div>
+      <div class="row">
+        <input type="text" id="ip-in" placeholder="Attacker IP address">
+        <button id="ip-btn">Submit</button>
+      </div>
+      <div id="step3-msg"></div>
+    </section>
+
+    <div id="flag-area" class="hidden"></div>
+  </div>
+
+  <script src="../../js/game.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="forensics.js"></script>
+</body>
+</html>
