@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room 4 - Hacker Terminal</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    #term {
+      font-family: var(--mono); font-size: 14px;
+      background: rgba(2, 8, 6, .85); border: 1px solid rgba(52,211,153,.3); border-radius: 0;
+      padding: 16px; height: 440px; overflow-y: auto; cursor: text; position: relative;
+      box-shadow: 0 20px 60px -30px rgba(52,211,153,.5), inset 0 0 60px rgba(52,211,153,.04);
+    }
+    #term .line { white-space: pre-wrap; word-break: break-all; }
+    #term .prompt { color: var(--green); }
+    #term .err { color: var(--red); }
+    #term .dir { color: var(--cyan); }
+    #term .hiddenf { color: var(--amber); }
+    .input-line { display: flex; gap: 8px; }
+    #cmd { flex: 1; background: transparent; border: none; color: var(--text); font-family: var(--mono); font-size: 14px; outline: none; padding: 0; }
+  </style>
+</head>
+<body data-hub="../../index.html" data-room="terminal">
+  <div class="topbar">
+    <a class="brand" href="../../index.html"><span class="mark"></span><span>BLACK<em>OUT</em></span></a>
+    <span class="room-name">Hacker Terminal</span>
+    <span id="timer">20:00</span>
+  </div>
+
+  <div class="wrap">
+    <section class="panel glow hero">
+      <div class="hero-num"><span>04</span><small>Linux + web</small></div>
+      <div class="hero-body">
+      <h1>Hacker Terminal</h1>
+      <p>You have a shell on NULLSEC's web server. Find a way into their admin panel. Type <b>help</b> to start.</p>
+      <div class="hint-bar">
+        <button id="hint-btn" class="ghost">Hint</button>
+        <span class="muted">Each hint costs 1 minute.</span>
+      </div>
+      <div id="hint-box"></div>
+    </div>
+    </section>
+
+    <div id="term">
+      <div id="output"></div>
+      <div class="input-line">
+        <span class="prompt" id="prompt-label"></span>
+        <input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
+      </div>
+    </div>
+
+    <div id="flag-area" class="hidden"></div>
+  </div>
+
+  <script src="../../js/game.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="terminal.js"></script>
+</body>
+</html>
