@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operation BLACKOUT - Mission Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ---------- hub-only styles (owner: Umaima) ---------- */
+    .brief-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .brief-head h1 { margin: 0; }
+    /* audio-wave graphic beside the title */
+    .wave { display: flex; align-items: center; gap: 3px; height: 34px; }
+    .wave i { width: 4px; background: linear-gradient(var(--accent), var(--accent-2)); animation: wave 1s ease-in-out infinite; }
+    .wave i:nth-child(odd) { animation-duration: .7s; }
+    .wave i:nth-child(3n) { animation-duration: 1.3s; }
+    @keyframes wave { 0%, 100% { height: 6px; } 50% { height: 32px; } }
+    .wave.quiet i { animation-play-state: paused; height: 6px; }
+
+    #briefing { min-height: 150px; margin: 18px 0; white-space: pre-wrap; font-family: var(--mono); font-size: 14px; color: #cdd5ff; }
+    .cursor::after { content: "\258C"; color: var(--accent); animation: blink 1s steps(2) infinite; }
+
+    .section-title { display: flex; align-items: baseline; gap: 14px; margin: 34px 0 6px; }
+    .section-title h2 { margin: 0; }
+    .section-title .line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+    /* network map: 4 room nodes joined by a moving data line */
+    .node-map { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding-top: 40px; }
+    .node-map::before {
+      content: ""; position: absolute; top: 15px; left: 12%; right: 12%; height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(177,140,255,.8) 0 10px, transparent 10px 20px);
+      animation: flow 1s linear infinite;
+    }
+    @keyframes flow { to { background-position: 20px 0; } }
+    .node { display: flex; flex-direction: column; gap: 8px; margin: 0; overflow: visible; transition: transform .2s, border-color .3s; }
+    .node::after {
+      content: ""; position: absolute; top: -32px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+      transform: rotate(45deg); border: 2px solid var(--accent); background: var(--bg);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), .8);
+    }
+    .node.is-solved::after { background: var(--accent); }
+    .node.is-open::after { animation: ping 1.4s infinite; }
+    @keyframes ping { 50% { box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0), 0 0 22px rgba(var(--accent-rgb), 1); } }
+    .node.is-locked { opacity: .45; filter: grayscale(.8); }
+    .node.is-locked::after { border-color: var(--muted); box-shadow: none; }
+    .node .num {
+      font-family: var(--display); font-weight: 700; font-size: 58px; line-height: .9;
+      color: transparent; -webkit-text-stroke: 1.2px var(--accent);
+    }
+    .node.is-solved .num { color: rgba(var(--accent-rgb), .35); }
+    .node h3 { margin: 0; font-size: 20px; color: #fff; }
+    .node .status { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .node .status::before { content: ""; width: 8px; height: 8px; background: currentColor; }
+    .status.locked { color: var(--muted); }
+    .status.open { color: var(--amber); }
+    .status.open::before { animation: blink .8s steps(2) infinite; }
+    .status.solved { color: var(--green); }
+    .node .owner { font-size: 12px; color: var(--muted); margin: 0; }
+    .node .btn, .node button { align-self: flex-start; margin-top: auto; }
+
+    /* final vault */
+    #vault { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; margin-top: 30px; }
+    .ring { width: 240px; height: 240px; }
+    .ring .outer { transform-origin: 100px 100px; animation: spin 18s linear infinite; }
+    .ring .inner { transform-origin: 100px 100px; animation: spin 10s linear infinite reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ring .seg { fill: none; stroke-width: 10; stroke: rgba(255,255,255,.08); transition: stroke .6s, filter .6s; }
+    .ring .seg.got { stroke: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); }
+    .ring text { font-family: var(--display); fill: #fff; text-anchor: middle; }
+    .ring.open .outer, .ring.open .inner { animation-duration: .6s; }
+    .ring.open .seg { stroke: var(--green); filter: drop-shadow(0 0 10px var(--green)); }
+    .slots { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px; }
+    .slot {
+      font-family: var(--mono); font-size: 22px; font-weight: 600; letter-spacing: 3px;
+      min-width: 100px; text-align: center; padding: 10px 14px;
+      color: var(--muted); border: 1px dashed rgba(255,255,255,.18); background: rgba(0,0,0,.3);
+      transition: all .4s;
+    }
+    .slot.got { color: #fff; border: 1px solid var(--accent); background: rgba(var(--accent-rgb), .15); box-shadow: inset 0 -3px 0 var(--accent); }
+    #vault-input { font-size: 18px; letter-spacing: 4px; text-transform: uppercase; }
+    #vault-input::placeholder { text-transform: none; letter-spacing: 0; font-size: 14px; }
+
+    /* end screen */
+    #end-screen { text-align: center; padding: 50px 24px; }
+    #end-screen h1 { font-size: 60px; color: var(--green); }
+    .stats { display: flex; gap: 18px; justify-content: center; margin: 28px 0; flex-wrap: wrap; }
+    .stats > div { padding: 16px 26px; border: 1px solid var(--line); border-top: 2px solid var(--accent); background: rgba(0,0,0,.3); min-width: 150px; }
+    .stats b { display: block; font-family: var(--mono); font-size: 30px; color: var(--accent-2); }
+
+    @media (max-width: 900px) {
+      .node-map { grid-template-columns: repeat(2, 1fr); }
+      .node-map::before { display: none; }
+    }
+    @media (max-width: 600px) {
+      .node-map { grid-template-columns: 1fr; }
+      #vault { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .slots { justify-content: center; }
+      #end-screen h1 { font-size: 38px; }
+    }
+  </style>
+</head>
+<body data-hub="index.html">
+  <div class="topbar">
+    <a class="brand" href="index.html"><span class="mark"></span><span>BLACK<em>OUT</em></span></a>
+    <span class="room-name">Mission hub</span>
+    <span id="timer">20:00</span>
+  </div>
+
+  <div class="wrap">
+    <!-- Mission briefing -->
+    <section id="intro" class="panel glow">
+      <div class="brief-head">
+        <h1>Incoming transmission</h1>
+        <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="briefing" class="cursor"></div>
+      <div class="row">
+        <button id="start-btn" class="hidden">Accept mission</button>
+        <button id="reset-btn" class="ghost hidden">Restart mission</button>
+      </div>
+    </section>
+
+    <!-- Room network map -->
+    <section id="rooms" class="hidden">
+      <div class="section-title"><h2>Target systems</h2><div class="line"></div></div>
+      <div class="node-map" id="room-grid"></div>
+    </section>
+
+    <!-- Final Vault -->
+    <section id="vault" class="panel hidden">
+      <svg class="ring" id="ring" viewBox="0 0 200 200">
+        <circle class="outer" cx="100" cy="100" r="96" fill="none" stroke="rgba(177,140,255,.35)" stroke-width="1" stroke-dasharray="2 6"/>
+        <circle class="inner" cx="100" cy="100" r="64" fill="none" stroke="rgba(46,230,255,.3)" stroke-width="1" stroke-dasharray="14 8"/>
+        <g id="segs"></g>
+        <text x="100" y="104" font-size="30" font-weight="700" id="ring-count">0/4</text>
+        <text x="100" y="124" font-size="11" style="fill:#7f8aa3">fragments</text>
+      </svg>
+      <div>
+        <h2>Final Vault</h2>
+        <p class="muted">Join the 4 fragments in room order to build the master key.</p>
+        <div class="slots" id="slots"></div>
+        <div class="row">
+          <input type="text" id="vault-input" placeholder="16-character master key" maxlength="16" autocomplete="off">
+          <button id="vault-btn">Unlock</button>
+        </div>
+        <div id="vault-msg"></div>
+      </div>
+    </section>
+
+    <!-- End screen -->
+    <section id="end-screen" class="panel glow hidden">
+      <h1>System restored</h1>
+      <p class="muted" style="font-family:var(--mono)">BLACKOUT{n0_m0r3_bl4ck0ut_f0r_c4mpu5}</p>
+      <div class="stats">
+        <div><b id="stat-time">--</b><span class="muted">time taken</span></div>
+        <div><b id="stat-hints">--</b><span class="muted">hints used</span></div>
+        <div><b id="stat-left">--</b><span class="muted">time left</span></div>
+      </div>
+      <p>NULLSEC has been locked out. The campus server is back online.</p>
+      <button id="again-btn">Play again</button>
+    </section>
+  </div>
+
+  <script src="js/game.js"></script>
+  <script src="js/fx.js"></script>
+  <script>
+    /* Hub logic (owner: Umaima) */
+    const MASTER_KEY = 'BL4CK0UTD3F34T3D'; // BL4C + K0UT + D3F3 + 4T3D
+    const ROOM_INFO = {
+      crypto:    { owner: 'Arooj',  path: 'rooms/crypto/index.html',    desc: 'Decode a three-layer hacker note: Caesar, Base64, SHA-256.' },
+      phishing:  { owner: 'Zark',   path: 'rooms/phishing/index.html',  desc: 'Sort the hacked admin inbox: safe or phishing?' },
+      forensics: { owner: 'Moiz',   path: 'rooms/forensics/index.html', desc: 'Inspect evidence with a hex viewer and server logs.' },
+      terminal:  { owner: 'Umaima', path: 'rooms/terminal/index.html',  desc: 'Use a Linux terminal and DevTools to break into the admin panel.' }
+    };
+
+    const BRIEFING =
+      'A hacker group called NULLSEC has locked the campus server.\n' +
+      'They left a 20-minute countdown before everything is wiped.\n\n' +
+      'You are the security analyst. Clear 4 rooms, recover 4 key fragments,\n' +
+      'and open the Final Vault to restore the system.\n\n' +
+      'Every hint costs 1 minute. Good luck, analyst.';
+
+    // typewriter: one character every 18ms, with a soft blip sound
+    function typeWriter(text, el, done) {
+      let i = 0;
+      const timer = setInterval(() => {
+        el.textContent = text.slice(0, ++i);
+        if (i % 3 === 0 && text[i] !== ' ') SFX.blip();
+        if (i >= text.length) { clearInterval(timer); el.classList.remove('cursor'); done(); }
+      }, 18);
+    }
+
+    function renderRooms() {
+      const state = getState();
+      const grid = document.getElementById('room-grid');
+      grid.innerHTML = '';
+      ROOM_ORDER.forEach((room, i) => {
+        const info = ROOM_INFO[room];
+        const solved = state.solved[room];
+        const open = isUnlocked(room, state);
+        const status = solved ? 'solved' : open ? 'open' : 'locked';
+        const label = solved ? 'Solved: ' + solved : open ? 'Unlocked' : 'Locked';
+        const card = document.createElement('div');
+        card.className = 'panel node tilt is-' + status;
+        card.dataset.room = room; // picks up that room's colours from style.css
+        card.style.animationDelay = (i * 0.1) + 's';
+        card.innerHTML =
+          '<div class="num">0' + (i + 1) + '</div>' +
+          '<h3>' + ROOM_TITLES[room].split(' - ')[1] + '</h3>' +
+          '<div class="status ' + status + '">' + label + '</div>' +
+          '<p class="muted">' + info.desc + '</p>' +
+          '<p class="owner">Built by ' + info.owner + '</p>' +
+          (status === 'locked' ? '<button disabled>Locked</button>'
+            : '<a class="btn" href="' + info.path + '">' + (solved ? 'Revisit' : 'Enter room') + '</a>');
+        grid.appendChild(card);
+      });
+      wirePanels(grid);
+
+      // fragment slots + vault ring segments
+      document.getElementById('slots').innerHTML = ROOM_ORDER.map(r =>
+        '<div class="slot' + (state.solved[r] ? ' got' : '') + '" data-room="' + r + '">' + (state.solved[r] || '????') + '</div>'
+      ).join('');
+      const C = 2 * Math.PI * 80;          // ring circumference
+      const seg = C / 4 - 10;              // each quarter, minus a small gap
+      document.getElementById('segs').innerHTML = ROOM_ORDER.map((r, i) =>
+        '<circle class="seg' + (state.solved[r] ? ' got' : '') + '" data-room="' + r + '" cx="100" cy="100" r="80"' +
+        ' stroke-dasharray="' + seg + ' ' + (C - seg) + '" transform="rotate(' + (-90 + i * 90 + 7) + ' 100 100)"/>'
+      ).join('');
+      document.getElementById('ring-count').textContent = Object.keys(state.solved).length + '/4';
+    }
+
+    function showEnd() {
+      const state = getState();
+      document.getElementById('rooms').classList.add('hidden');
+      document.getElementById('vault').classList.add('hidden');
+      document.getElementById('end-screen').classList.remove('hidden');
+      document.getElementById('stat-time').textContent = formatTime(state.finishedAt - state.startedAt);
+      document.getElementById('stat-hints').textContent = totalHintsUsed(state);
+      document.getElementById('stat-left').textContent = formatTime(timeLeft(state));
+      scramble(document.querySelector('#end-screen h1'));
+    }
+
+    function showGame() {
+      document.getElementById('start-btn').classList.add('hidden');
+      document.getElementById('reset-btn').classList.remove('hidden');
+      document.getElementById('rooms').classList.remove('hidden');
+      document.getElementById('vault').classList.remove('hidden');
+      renderRooms();
+      tickTimer();
+      setInterval(tickTimer, 1000);
+    }
+
+    document.getElementById('vault-btn').onclick = () => {
+      const msg = document.getElementById('vault-msg');
+      const guess = document.getElementById('vault-input').value.trim().toUpperCase();
+      if (guess === MASTER_KEY) {
+        const state = getState();
+        state.finishedAt = Date.now();
+        saveState(state);
+        msg.innerHTML = '';
+        document.getElementById('ring').classList.add('open');
+        SFX.unlock();
+        setTimeout(() => { burst(); showEnd(); }, 1400);
+      } else {
+        msg.innerHTML = '<div class="msg bad">Access denied. Wrong master key.</div>';
+      }
+    };
+
+    document.getElementById('start-btn').onclick = () => { startGame(); showGame(); };
+    document.getElementById('reset-btn').onclick = () => {
+      if (confirm('Restart the mission? All progress will be lost.')) { resetGame(); location.reload(); }
+    };
+    document.getElementById('again-btn').onclick = () => { resetGame(); location.reload(); };
+
+    // On load: show the briefing, then the right screen for the saved state
+    const state = getState();
+    const briefingEl = document.getElementById('briefing');
+    const done = () => { briefingEl.textContent = BRIEFING; briefingEl.classList.remove('cursor'); document.getElementById('wave').classList.add('quiet'); };
+    if (state.finishedAt) {
+      done();
+      document.getElementById('reset-btn').classList.remove('hidden');
+      tickTimer();
+      showEnd();
+    } else if (state.startedAt) {
+      done();
+      showGame();
+    } else {
+      typeWriter(BRIEFING, briefingEl, () => {
+        document.getElementById('wave').classList.add('quiet');
+        document.getElementById('start-btn').classList.remove('hidden');
+      });
+    }
+  </script>
+</body>
+</html>
