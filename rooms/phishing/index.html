@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room 2 - Phishing Inbox</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    .mail-layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+    @media (max-width: 760px) { .mail-layout { grid-template-columns: 1fr; } }
+    .mail-item { padding: 12px 14px; border: 1px solid var(--line); border-radius: 0; margin-bottom: 10px; cursor: pointer; background: var(--panel); transition: all .2s; }
+    .mail-item:hover { border-color: rgba(var(--accent-rgb),.5); transform: translateX(3px); }
+    .mail-item.active { border-color: var(--accent); background: rgba(var(--accent-rgb),.08); }
+    .mail-item .from { color: var(--cyan); font-size: 13px; }
+    .mail-item .subject { font-size: 14px; }
+    .mail-item .tag { font-size: 11px; float: right; padding: 1px 8px; border-radius: 0; font-weight: 600; }
+    .tag.safe { color: var(--green); background: rgba(52,211,153,.12); }
+    .tag.phish { color: var(--red); background: rgba(251,113,133,.12); }
+    .mail-item.wrong { border-color: var(--red); background: rgba(255,59,92,.06); }
+    .mail-head { border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 12px; }
+    .mail-body { background: #f4f4f4; color: #222; font-family: Arial, sans-serif; padding: 18px; border-radius: 0; line-height: 1.6; box-shadow: 0 10px 30px -15px rgba(0,0,0,.6); }
+    .mail-body a { color: #1a5fd0; }
+    .attachment { display: inline-block; border: 1px solid #bbb; padding: 4px 10px; border-radius: 0; background: #fff; margin-top: 6px; }
+    #headers { font-size: 13px; }
+    #statusbar {
+      position: fixed; left: 0; bottom: 0; z-index: 60;
+      background: #e8e8e8; color: #222; font-family: Arial, sans-serif; font-size: 13px;
+      padding: 3px 10px; border-top-right-radius: 4px; max-width: 90vw; word-break: break-all;
+    }
+    .verdict { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .verdict button { opacity: .55; }
+    .verdict button.picked { opacity: 1; transform: scale(1.06); }
+    .verdict button.picked::before { content: '\2713  '; }
+  </style>
+</head>
+<body data-hub="../../index.html" data-room="phishing">
+  <div class="topbar">
+    <a class="brand" href="../../index.html"><span class="mark"></span><span>BLACK<em>OUT</em></span></a>
+    <span class="room-name">Phishing Inbox</span>
+    <span id="timer">20:00</span>
+  </div>
+
+  <div class="wrap">
+    <section class="panel glow hero">
+      <div class="hero-num"><span>02</span><small>Social engineering</small></div>
+      <div class="hero-body">
+      <h1>Phishing Inbox</h1>
+      <p>This is the hacked admin's inbox. NULLSEC got in through one of these emails.
+         Mark every email as <b>Safe</b> or <b>Phishing</b>. All 6 must be right.</p>
+      <p class="muted">Analyst tools: hover (or tap) a link to see where it really goes. Click "View headers" to check who really sent it.</p>
+      <div class="hint-bar">
+        <button id="hint-btn" class="ghost">Hint</button>
+        <span id="progress" class="muted"></span>
+      </div>
+      <div id="hint-box"></div>
+    </div>
+    </section>
+
+    <div class="mail-layout">
+      <aside id="inbox"></aside>
+      <section class="panel" id="reader">
+        <p class="muted">Select an email to read it.</p>
+      </section>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button id="submit-btn">Submit verdicts</button>
+    </div>
+    <div id="result"></div>
+    <div id="flag-area" class="hidden"></div>
+  </div>
+
+  <div id="statusbar" class="hidden"></div>
+
+  <script src="../../js/game.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="phishing.js"></script>
+</body>
+</html>
