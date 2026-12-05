@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NULLSEC Admin Panel (backup)</title>
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body data-hub="../../../index.html" data-room="terminal">
+  <!-- TODO(dev): access is decided by the "role" cookie for now. check your cookies before launch -->
+  <div class="topbar">
+    <a class="brand" href="../../../index.html"><span class="mark"></span><span>BLACK<em>OUT</em></span></a>
+    <span class="room-name">admin-backup</span>
+    <span id="timer">20:00</span>
+  </div>
+
+  <div class="wrap">
+    <section class="panel glow hero">
+      <div class="hero-num"><span>04</span><small>Admin panel</small></div>
+      <div class="hero-body">
+        <h1 id="title">Checking access...</h1>
+        <p id="sub" class="muted"></p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel">
+      <p id="status"></p>
+      <p class="muted" id="tip"></p>
+      <div class="row"><a class="btn ghost" href="../index.html">&larr; Back to terminal</a></div>
+    </section>
+
+    <div id="flag-area" class="hidden"></div>
+  </div>
+
+  <script src="../../../js/game.js"></script>
+  <script src="../../../js/fx.js"></script>
+  <script>
+    /* Admin panel (owner: Umaima)
+       The "security bug": the page trusts a cookie the user can edit.
+       Real sites must check the role on the server, never in the browser. */
+
+    function getCookie(name) {
+      const match = document.cookie.split('; ').find(c => c.startsWith(name + '='));
+      return match ? match.split('=')[1] : null;
+    }
+
+    // first visit: the server "gives" the player a guest role
+    if (!getCookie('role')) document.cookie = 'role=guest; path=/';
+    const role = getCookie('role');
+
+    const title = document.getElementById('title');
+    const status = document.getElementById('status');
+
+    if (role === 'admin') {
+      title.textContent = 'ACCESS GRANTED';
+      document.getElementById('sub').textContent = 'Welcome back, admin.';
+      status.innerHTML = '<div class="msg ok">Role "admin" accepted. NULLSEC\'s control panel is yours. ' +
+        'This is broken access control: OWASP Top 10 #1.</div>';
+      completeRoom('terminal', '4T3D');
+      showFlag('flag-area', 'BLACKOUT{n3v3r_trust_th3_cl13nt}', '4T3D');
+    } else if (role === null) {
+      // cookies blocked (e.g. opened as a file:// page)
+      title.textContent = 'COOKIES DISABLED';
+      status.innerHTML = '<div class="msg bad">This page needs cookies. Open the site through Live Server or GitHub Pages.</div>';
+    } else {
+      title.textContent = 'ACCESS DENIED';
+      document.getElementById('sub').textContent = 'Current role: ' + role;
+      status.innerHTML = '<div class="msg bad">Only admins can view this panel.</div>';
+      document.getElementById('tip').textContent = 'Something in this page\'s source code might help. (Right-click > View page source)';
+    }
+
+    initRoom('terminal');
+  </script>
+</body>
+</html>
