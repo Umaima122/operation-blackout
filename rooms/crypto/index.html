@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room 1 - Crypto Vault</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    .tool { display: flex; flex-direction: column; gap: 10px; }
+    .tool:hover { border-color: rgba(var(--accent-rgb),.45); transform: translateY(-3px); box-shadow: 0 16px 40px -24px rgba(var(--accent-rgb),.8); }
+    .tool h3 { display: flex; align-items: center; gap: 10px; }
+    .tool h3 span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 0; color: #0b0f1a; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-size: 13px; }
+    #shift-value { color: var(--amber); font-size: 18px; }
+    input[type=range] { width: 100%; accent-color: var(--green); }
+    #attack-log { height: 220px; overflow-y: auto; font-size: 12px; }
+    #attack-log .try { color: var(--muted); }
+    #attack-log .hit { color: var(--green); font-weight: bold; background: rgba(52,211,153,.12); border-radius: 0; }
+    .note { color: #f9a8d4; border-color: rgba(244,114,182,.3); }
+  </style>
+</head>
+<body data-hub="../../index.html" data-room="crypto">
+  <div class="topbar">
+    <a class="brand" href="../../index.html"><span class="mark"></span><span>BLACK<em>OUT</em></span></a>
+    <span class="room-name">Crypto Vault</span>
+    <span id="timer">20:00</span>
+  </div>
+
+  <div class="wrap">
+    <section class="panel glow hero">
+      <div class="hero-num"><span>01</span><small>Cryptography</small></div>
+      <div class="hero-body">
+      <h1>Crypto Vault</h1>
+      <p>We intercepted a note NULLSEC left on the server. It is protected in <b>three layers</b>.
+         Use the toolkit below. Working out which tool fits each layer is the real job.</p>
+      <h3>Intercepted note</h3>
+      <pre id="intercepted" class="note"></pre>
+      <div class="hint-bar">
+        <button id="hint-btn" class="ghost">Hint</button>
+        <span class="muted">Each hint costs 1 minute.</span>
+      </div>
+      <div id="hint-box"></div>
+    </div>
+    </section>
+
+    <div class="grid">
+      <!-- Tool 1: Caesar -->
+      <section class="panel tool">
+        <h3><span>1</span> Caesar Shifter</h3>
+        <textarea id="caesar-in" placeholder="Paste text to shift..."></textarea>
+        <label>Shift: <span id="shift-value">0</span></label>
+        <input type="range" id="shift" min="0" max="25" value="0">
+        <pre id="caesar-out" class="muted">Output appears here</pre>
+      </section>
+
+      <!-- Tool 2: Base64 -->
+      <section class="panel tool">
+        <h3><span>2</span> Base64 Decoder</h3>
+        <textarea id="b64-in" placeholder="Paste a Base64 string..."></textarea>
+        <button id="b64-btn">Decode</button>
+        <pre id="b64-out" class="muted">Output appears here</pre>
+      </section>
+
+      <!-- Tool 3: Hash cracker -->
+      <section class="panel tool">
+        <h3><span>3</span> Hash Cracker</h3>
+        <input type="text" id="hash-in" placeholder="Paste a SHA-256 hash (64 hex chars)">
+        <button id="crack-btn">Run dictionary attack</button>
+        <div id="attack-log" class="mono-box"></div>
+        <div id="crack-msg"></div>
+      </section>
+    </div>
+
+    <div id="flag-area" class="hidden"></div>
+  </div>
+
+  <script src="../../js/game.js"></script>
+  <script src="../../js/fx.js"></script>
+  <script src="crypto.js"></script>
+</body>
+</html>
